@@ -211,11 +211,59 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !lightbox.classList.contains("hidden")) closeLightbox();
 });
 
-// Lưu bút (localStorage)
-const PHOTO_STORAGE_LIMIT = 900000;
+// =====================================================
+// LƯU BÚT CHUNG QUA GOOGLE SHEETS (POLAROID WALL)
+// =====================================================
+const WISHES_API_URL = "https://script.google.com/macros/s/AKfycbzuJmar1BqFmacpySa62zYCqmnc5A_pGdrgFnkFQ_8jWdJRcLUmydbapM97sTxkglf7/exec";
+const MAX_CELL_PHOTO_CHARS = 44000;
 let selectedPhotoData = "";
+let wishesCache = [];
 
-$("#guestPhoto").addEventListener("change", (event) => {
+// Tự động nén ảnh đính kèm để vừa giới hạn 50.000 ký tự/ô của Google Sheets
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Không đọc được file ảnh"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File không phải ảnh hợp lệ"));
+      img.onload = () => {
+        const maxSide = 420;
+        let { width, height } = img;
+        if (width > height && width > maxSide) {
+          height = Math.round((height * maxSide) / width);
+          width = maxSide;
+        } else if (height >= width && height > maxSide) {
+          width = Math.round((width * maxSide) / height);
+          height = maxSide;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fffdf8";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let quality = 0.68;
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > MAX_CELL_PHOTO_CHARS && quality > 0.25) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        if (dataUrl.length > MAX_CELL_PHOTO_CHARS) {
+          reject(new Error("Ảnh quá lớn sau khi nén"));
+          return;
+        }
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+$("#guestPhoto").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   selectedPhotoData = "";
   $("#photoPreview").innerHTML = "";
@@ -226,68 +274,135 @@ $("#guestPhoto").addEventListener("change", (event) => {
     event.target.value = "";
     return;
   }
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (String(reader.result).length > PHOTO_STORAGE_LIMIT) {
-      showToast("Ảnh hơi lớn, bạn hãy chọn ảnh nhỏ hơn nhé.");
-      event.target.value = "";
-      return;
-    }
-    selectedPhotoData = reader.result;
-    $("#fileUploadLabel").textContent = `Đã chọn: ${file.name.slice(0, 22)}`;
+  $("#fileUploadLabel").textContent = "Đang xử lý ảnh...";
+  try {
+    selectedPhotoData = await compressImageFile(file);
+    $("#fileUploadLabel").textContent = `Đã chọn: ${file.name.slice(0, 20)}`;
     $("#photoPreview").innerHTML = `<img src="${selectedPhotoData}" alt="Ảnh xem trước">`;
-  };
-  reader.readAsDataURL(file);
+  } catch {
+    showToast("Không xử lý được ảnh này, bạn thử chọn ảnh khác nhé.");
+    $("#fileUploadLabel").textContent = "Đính kèm ảnh (tùy chọn)";
+    event.target.value = "";
+  }
 });
 
-function getWishes() {
-  try { return JSON.parse(localStorage.getItem("graduationWishes") || "[]"); }
-  catch { return []; }
+function createPolaroidCard(wish) {
+  const item = document.createElement("article");
+  item.className = "wish-item";
+
+  const media = document.createElement("div");
+  media.className = "wish-media";
+
+  if (wish.photo && wish.photo.startsWith("data:image/")) {
+    media.classList.add("has-photo");
+    const img = document.createElement("img");
+    img.src = wish.photo;
+    img.alt = `Ảnh từ ${wish.name}`;
+    img.loading = "lazy";
+    media.appendChild(img);
+    media.addEventListener("click", () => {
+      lightboxImg.src = wish.photo;
+      lightboxImg.alt = img.alt;
+      lightboxCaption.textContent = `${wish.name} — ${wish.message}`;
+      lightbox.classList.remove("hidden");
+    });
+  } else {
+    media.innerHTML = `
+      <svg class="wish-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    `;
+  }
+
+  const name = document.createElement("strong");
+  name.textContent = wish.name;
+
+  const message = document.createElement("p");
+  message.textContent = wish.message;
+
+  item.append(media, name, message);
+
+  if (wish.createdAt) {
+    const time = document.createElement("span");
+    time.className = "wish-time";
+    time.textContent = wish.createdAt;
+    item.appendChild(time);
+  }
+
+  return item;
 }
 
-function renderWishes() {
+function renderWishes(wishes) {
   const list = $("#wishesList");
   list.innerHTML = "";
-  getWishes().slice().reverse().forEach((wish) => {
-    const item = document.createElement("article");
-    item.className = "wish-item";
-    const name = document.createElement("strong");
-    name.textContent = wish.name;
-    const message = document.createElement("p");
-    message.textContent = wish.message;
-    item.append(name, message);
-    if (wish.photo) {
-      const img = document.createElement("img");
-      img.src = wish.photo;
-      img.alt = "Ảnh kỷ niệm được gửi";
-      item.appendChild(img);
-    }
-    list.appendChild(item);
+  if (!wishes || wishes.length === 0) {
+    list.innerHTML = `<p class="wishes-status">Chưa có lời chúc nào — hãy là người đầu tiên gửi lời chúc đến Hồng Ân nhé ♡</p>`;
+    return;
+  }
+  wishes.slice().reverse().forEach((wish) => {
+    list.appendChild(createPolaroidCard(wish));
   });
 }
 
-$("#wishForm").addEventListener("submit", (event) => {
+async function loadWishesFromSheet() {
+  const list = $("#wishesList");
+  list.innerHTML = `<p class="wishes-status">Đang tải lưu bút...</p>`;
+  try {
+    const res = await fetch(WISHES_API_URL, { method: "GET" });
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.wishes)) {
+      wishesCache = data.wishes;
+      renderWishes(wishesCache);
+    } else {
+      throw new Error("Bad response");
+    }
+  } catch {
+    list.innerHTML = `<p class="wishes-status">Chưa tải được lưu bút lúc này. Bạn thử tải lại trang nhé.</p>`;
+  }
+}
+
+$("#wishForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = $("#guestName").value.trim();
   const message = $("#wishMessage").value.trim();
   if (!name || !message) return;
-  const wishes = getWishes();
-  wishes.push({ name, message, photo: selectedPhotoData, createdAt: new Date().toISOString() });
+
+  const submitBtn = $("#wishForm button[type='submit']");
+  const originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Đang gửi...";
+
   try {
-    localStorage.setItem("graduationWishes", JSON.stringify(wishes));
+    const res = await fetch(WISHES_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ name, message, photo: selectedPhotoData }),
+    });
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error(data?.error || "Lỗi gửi lưu bút");
+
+    wishesCache.push({
+      name,
+      message,
+      photo: selectedPhotoData,
+      createdAt: data.createdAt || "Vừa xong",
+    });
+    renderWishes(wishesCache);
+
+    $("#wishForm").reset();
+    selectedPhotoData = "";
+    $("#photoPreview").innerHTML = "";
+    $("#fileUploadLabel").textContent = "Đính kèm ảnh (tùy chọn)";
+    showToast("Đã gửi lời chúc lên lưu bút! ♡");
   } catch {
-    showToast("Bộ nhớ trình duyệt đã đầy, thử gửi không kèm ảnh nhé.");
-    return;
+    showToast("Gửi chưa thành công, bạn thử lại giúp mình nhé.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
   }
-  $("#wishForm").reset();
-  selectedPhotoData = "";
-  $("#photoPreview").innerHTML = "";
-  $("#fileUploadLabel").textContent = "Đính kèm ảnh (tùy chọn)";
-  renderWishes();
-  showToast("Cảm ơn bạn đã gửi lời chúc! ♡");
 });
 
-renderWishes();
+loadWishesFromSheet();
 
 // Nút quay về đầu trang
 window.addEventListener("scroll", () => {
