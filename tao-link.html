@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Link Mời Cá Nhân Hóa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: linear-gradient(160deg, #0d1b2a, #07101c);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      width: min(520px, 100%);
+      background: #122338;
+      border: 1px solid rgba(224, 190, 98, 0.35);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      font-size: 22px;
+      color: #f3df9b;
+      margin-bottom: 8px;
+    }
+    p.desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(224, 190, 98, 0.3);
+      background: #0b1726;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #e0be62;
+    }
+    .result-box {
+      background: #08121f;
+      border: 1px dashed rgba(224, 190, 98, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: #f3df9b;
+      word-break: break-all;
+      margin-bottom: 16px;
+      min-height: 48px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+    .btn-copy {
+      background: linear-gradient(135deg, #e0be62, #c89f3c);
+      color: #081220;
+    }
+    .btn-preview {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #86efac;
+      min-height: 18px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Tạo Link Mời Cá Nhân Hóa</h1>
+    <p class="desc">
+      Nhập tên từng người bạn muốn mời — hệ thống sẽ tạo sẵn link riêng để khi họ mở ra, trên phong bì và thiệp sẽ hiện đúng tên của họ.
+    </p>
+
+    <label for="base-url">Đường dẫn trang thiệp (tự nhận diện khi lên GitHub Pages)</label>
+    <input id="base-url" type="text" />
+
+    <label for="guest-input">Tên khách mời (VD: Minh Anh, Thầy Hùng, Gia đình anh Tuấn...)</label>
+    <input id="guest-input" type="text" placeholder="Nhập tên khách mời..." />
+
+    <div class="result-box" id="result-url"></div>
+
+    <div class="actions">
+      <button class="btn-copy" id="btn-copy" type="button">Copy Link Mời</button>
+      <a class="btn btn-preview" id="btn-preview" href="./index.html" target="_blank">Xem Thử Thiệp</a>
+    </div>
+    <div class="msg" id="copy-msg"></div>
+  </div>
+
+  <script>
+    const baseInput = document.getElementById("base-url");
+    const guestInput = document.getElementById("guest-input");
+    const resultBox = document.getElementById("result-url");
+    const previewBtn = document.getElementById("btn-preview");
+    const copyMsg = document.getElementById("copy-msg");
+
+    const defaultBase = window.location.href.replace(/tao-link\.html.*$/, "index.html");
+    baseInput.value = defaultBase;
+
+    function updateUrl() {
+      const base = baseInput.value.trim() || defaultBase;
+      const guest = guestInput.value.trim();
+      const finalUrl = guest ? `${base}?to=${encodeURIComponent(guest)}` : base;
+      resultBox.textContent = finalUrl;
+      previewBtn.href = finalUrl;
+    }
+
+    baseInput.addEventListener("input", updateUrl);
+    guestInput.addEventListener("input", updateUrl);
+    updateUrl();
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(resultBox.textContent);
+        copyMsg.textContent = "Đã copy link! Dán trực tiếp vào Zalo/Messenger để gửi nhé.";
+        setTimeout(() => (copyMsg.textContent = ""), 2500);
+      } catch {
+        copyMsg.textContent = "Hãy bôi đen đường link phía trên để copy.";
+      }
+    });
+  </script>
+</body>
+</html>
