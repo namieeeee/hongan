@@ -1,7 +1,7 @@
 # Thiệp Mời Lễ Tốt Nghiệp — Trần Hồng Ân (Vintage Edition)
 
-- **Link web:** https://namieeeee.github.io/thiepmoi/
-- **Trang tạo link mời cá nhân hóa:** https://namieeeee.github.io/thiepmoi/tao-link.html
+- **Link web:** https://namieeeee.github.io/hongan/
+- **Trang tạo link mời cá nhân hóa:** https://namieeeee.github.io/hongan/tao-link.html
 
 ## Chỉnh sửa thông tin
 Mở file `script.js` và chỉnh các giá trị trong `CONFIG` (`graduateName`, `degree`, `eventDate`, `venue`, `address`, `mapUrl`).
