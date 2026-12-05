@@ -1,23 +1,11 @@
-# Thiệp Mời Lễ Tốt Nghiệp (Web Tĩnh — GitHub Pages)
+# Thiệp Mời Lễ Tốt Nghiệp — Trần Hồng Ân (Vintage Edition)
 
-## 1. Xem thử ngay trên máy
-Mở trực tiếp file `index.html` bằng trình duyệt (Chrome / Edge / Safari).
-- Thử cá nhân hóa tên khách mời bằng cách mở `tao-link.html` hoặc thêm `?to=Minh+Anh` vào cuối đường dẫn.
+- **Link web:** https://namieeeee.github.io/thiepmoi/
+- **Trang tạo link mời cá nhân hóa:** https://namieeeee.github.io/thiepmoi/tao-link.html
 
-## 2. Chỉnh sửa thông tin thành thiệp của bạn
-Chỉ cần mở file **`config.js`** và sửa:
-- Tên tân cử nhân, ngành học, tên trường.
-- Ngày giờ (`ngayGioISO`), địa điểm, link Google Maps, số điện thoại / Zalo.
-- Lịch trình buổi lễ và lời cảm ơn.
-- (Tùy chọn) Tạo thư mục `assets/`, bỏ ảnh kỷ yếu (`avatar.jpg`, `anh1.jpg`...) hoặc nhạc (`music.mp3`) vào rồi điền tên file trong `config.js`.
-- (Tùy chọn) Mở `index.html` sửa thẻ `<meta property="og:image" ...>` thành link ảnh bìa của bạn để khi gửi link qua Zalo/Messenger hiện ảnh preview thật đẹp.
+## Chỉnh sửa thông tin
+Mở file `script.js` và chỉnh các giá trị trong `CONFIG` (`graduateName`, `degree`, `eventDate`, `venue`, `address`, `mapUrl`).
 
-## 3. Đưa lên GitHub Pages miễn phí (trong 2 phút)
-1. Tạo một repository **Public** mới trên GitHub (ví dụ: `thiep-tot-nghiep`).
-2. Upload toàn bộ file (`index.html`, `config.js`, `tao-link.html`, thư mục `assets/` nếu có) lên nhánh `main`.
-3. Vào **Settings → Pages**:
-   - **Source**: Deploy from a branch
-   - **Branch**: `main` / `(root)` → bấm **Save**.
-4. Đợi khoảng 1 phút, GitHub sẽ cấp link dạng:
-   `https://<ten-github-cua-ban>.github.io/thiep-tot-nghiep/`
-5. Mở `https://<ten-github-cua-ban>.github.io/thiep-tot-nghiep/tao-link.html` để tạo link có tên riêng cho từng người bạn muốn mời!
+## Thay ảnh & nhạc
+- Ảnh kỷ yếu: thay `assets/photo1.jpg`, `assets/photo2.jpg`, `assets/photo3.jpg`.
+- Nhạc nền: thay `assets/music.mp3`.
