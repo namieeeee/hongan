@@ -888,32 +888,38 @@ button { cursor: pointer; }
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 30;
+  z-index: 60;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px 5px 5px;
+  padding: 5px 14px 5px 5px;
   border-radius: 999px;
-  background: rgba(251, 248, 241, .92);
+  background: rgba(251, 248, 241, .95);
   border: 1px solid var(--line-strong);
-  box-shadow: 0 6px 18px rgba(58, 45, 40, .12);
+  box-shadow: 0 6px 18px rgba(58, 45, 40, .14);
   color: var(--wine);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   backdrop-filter: blur(6px);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.music-control button {
+.music-icon {
   width: 32px;
   height: 32px;
-  border: 0;
   border-radius: 50%;
   background: var(--wine);
   color: #fdf7ee;
-  font-size: 15px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.music-control.playing button {
+.music-control.playing .music-icon {
   animation: spin 6s linear infinite;
 }
 
@@ -921,7 +927,7 @@ button { cursor: pointer; }
   position: fixed;
   left: 16px;
   bottom: 16px;
-  z-index: 30;
+  z-index: 60;
   width: 38px;
   height: 38px;
   border-radius: 50%;

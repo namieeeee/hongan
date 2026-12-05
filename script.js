@@ -67,24 +67,42 @@ function showToast(message) {
 // Nhạc nền
 const music = $("#backgroundMusic");
 const musicControl = $("#musicControl");
+const musicIcon = $("#musicIcon");
 const musicStatus = $("#musicStatus");
 let isOpened = false;
+
+function syncMusicUI() {
+  const isPlaying = !music.paused && !music.ended;
+  musicControl.classList.toggle("playing", isPlaying);
+  musicIcon.textContent = isPlaying ? "♫" : "✕";
+  musicStatus.textContent = isPlaying ? "Đang phát · Tắt" : "Nhạc tắt · Bật";
+}
 
 async function playMusic() {
   try {
     await music.play();
-    musicControl.classList.add("playing");
-    musicStatus.textContent = "Đang phát";
+    syncMusicUI();
   } catch {
-    musicStatus.textContent = "Chạm ♫ để phát";
+    musicControl.classList.remove("playing");
+    musicIcon.textContent = "♫";
+    musicStatus.textContent = "Chạm để phát";
   }
 }
 
 function pauseMusic() {
   music.pause();
-  musicControl.classList.remove("playing");
-  musicStatus.textContent = "Nhạc tắt";
+  syncMusicUI();
 }
+
+music.addEventListener("play", syncMusicUI);
+music.addEventListener("pause", syncMusicUI);
+music.addEventListener("ended", syncMusicUI);
+
+musicControl.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (music.paused || music.ended) playMusic();
+  else pauseMusic();
+});
 
 // Chuyển cảnh mở phong bì mượt mà
 async function handleOpenInvitation() {
@@ -114,11 +132,6 @@ $("#envelopeScene").addEventListener("keydown", (e) => {
     e.preventDefault();
     handleOpenInvitation();
   }
-});
-
-$("#musicToggle").addEventListener("click", () => {
-  if (music.paused) playMusic();
-  else pauseMusic();
 });
 
 // Scroll reveal cho từng khối nội dung

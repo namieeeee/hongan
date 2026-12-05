@@ -203,10 +203,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Điều khiển nhạc & lên đầu trang -->
-  <div class="music-control" id="musicControl">
-    <button id="musicToggle" type="button" aria-label="Bật hoặc tắt nhạc">♫</button>
+  <button class="music-control" id="musicControl" type="button" aria-label="Bật hoặc tắt nhạc">
+    <span class="music-icon" id="musicIcon" aria-hidden="true">♫</span>
     <span id="musicStatus">Nhạc tắt</span>
-  </div>
+  </button>
   <audio id="backgroundMusic" src="assets/music.mp3" loop preload="none"></audio>
   <button class="back-to-top" id="backToTop" type="button" aria-label="Lên đầu trang">↑</button>
 
